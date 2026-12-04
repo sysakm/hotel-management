@@ -1,6 +1,6 @@
 import type {Guest} from '../model/guest.js'
 import type {Room} from "../model/room.js";
-import type {Reservation} from "../model/reservation.js";
+import type {Reservation, ReservationCreate, ReservationUpdate} from "../model/reservation.js";
 
 const EMAIL_REGEX = /^[a-z0-9]+@[a-z0-9]+\.[a-z]+$/
 const ROOM_TYPE_LIST = ['single', 'double', 'suite'] as const
@@ -75,7 +75,7 @@ export function isRoomUpdate(value: unknown): value is Partial<Omit<Room, 'id'>>
     return true
 }
 
-export function isReservation(value: unknown): value is Omit<Omit<Reservation, 'id'>, 'status'> {
+export function isReservation(value: unknown): value is ReservationCreate {
     if (!isRecord(value)) return false
     return (
         typeof value.roomId === "number" &&
@@ -91,7 +91,7 @@ export function isReservation(value: unknown): value is Omit<Omit<Reservation, '
     )
 }
 
-export function isReservationUpdate(value: unknown): value is Partial<Pick<Reservation, 'checkIn' | 'checkOut'>> {
+export function isReservationUpdate(value: unknown): value is ReservationUpdate {
     if (!isRecord(value)) return false
     for (const [key, val] of Object.entries(value)) {
         if (!["checkIn", "checkOut"].includes(key)) return false

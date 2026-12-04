@@ -7,6 +7,10 @@ export type Reservation = {
     status: 'booked' | 'checked-in' | 'checked-out' | 'cancelled';
 }
 
+export type ReservationCreate = Omit<Reservation, 'id' | 'status'>
+
+export type ReservationUpdate = Partial<Pick<Reservation, 'checkIn' | 'checkOut'>>
+
 export function createInitialReservations(): Array<Reservation> {
     return [
         {id: 1, roomId: 1, guestId: 1, checkIn: '2027-01-01', checkOut: '2027-01-10', status: 'cancelled'},
