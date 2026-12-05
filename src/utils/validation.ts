@@ -104,6 +104,24 @@ export function isReservationUpdate(value: unknown): value is ReservationUpdate 
     return true
 }
 
+export function isReservationStatusUpdate(value: unknown): value is {status: Reservation['status']} {
+    if (!isRecord(value)) return false
+    for (const [key, val] of Object.entries(value)) {
+        if (key !== 'status') return false
+        if (typeof val !== 'string' ||
+            !['booked', 'checked-in', 'checked-out', 'cancelled'].includes(val)) return false
+    }
+    return true
+}
+
 export function isValidDateInterval(checkIn: string, checkOut: string) {
     return isValidDate(checkIn) && isValidDate(checkOut) && checkIn < checkOut
+}
+
+export function validateIdString(idString: string) {
+    const id = Number(idString)
+    if (!/^[1-9]\d*$/.test(idString) || !Number.isSafeInteger(id) || id <= 0) {
+        return null
+    }
+    return id
 }
