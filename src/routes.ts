@@ -4,6 +4,7 @@ import {fileURLToPath} from "node:url"
 import type {IncomingMessage, ServerResponse} from "node:http"
 import { InvalidJsonError, PayloadTooLargeError, sendJson, sendMethodNotAllowed } from "./utils/http.js"
 import type { HotelController } from "./controllers/HotelController.js"
+import type {Logger} from "./events/Logger.js"
 
 const BUILD_DIR = dirname(fileURLToPath(import.meta.url))
 const PROJECT_DIR = resolve(BUILD_DIR, "../..")
@@ -64,7 +65,7 @@ export async function handleRoute(
     request: IncomingMessage,
     response: ServerResponse,
     controller: HotelController,
-    // TODO logger
+    logger: Logger
 ) {
     try {
         const url = new URL(request.url ?? '/', 'http://localhost/')
@@ -201,8 +202,7 @@ export async function handleRoute(
                 sendMethodNotAllowed(response, ALLOWED_METHODS[pathname]!)
                 return
             }
-            // TODO: sendJson(response, 200, logger.getRecords())
-            sendJson(response, 501, {error: 'No logger'})
+            sendJson(response, 200, logger.getRecords())
             return
         }
 

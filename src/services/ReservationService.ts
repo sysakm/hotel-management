@@ -1,10 +1,11 @@
-import type {CrudInterface, ServiceResult} from "../interfaces/CrudInterface.js";
-import type {Room} from "../model/room.js";
-import type {Reservation, ReservationCreate, ReservationUpdate} from "../model/reservation.js";
-import type {Guest} from "../model/guest.js";
-import {normalizeReservation} from "../utils/normalization.js";
-import {isValidDate} from "../utils/validation.js";
-import type {RepositoryError} from "../repositories/InMemoryRepository.js";
+import type {CrudInterface, ServiceResult} from "../interfaces/CrudInterface.js"
+import type {Room} from "../model/room.js"
+import type {Reservation, ReservationCreate, ReservationUpdate} from "../model/reservation.js"
+import type {Guest} from "../model/guest.js"
+import {normalizeReservation} from "../utils/normalization.js"
+import {isValidDate} from "../utils/validation.js"
+import type {RepositoryError} from "../repositories/InMemoryRepository.js"
+import {appEvents} from "../events/events.js"
 
 export type ReservationError =
     RepositoryError
@@ -67,8 +68,9 @@ export class ReservationService implements CrudInterface<
         if (!this.isRoomBigEnough(r.roomId, r.guestCount)) {
             return {ok: false, code: 'TOO_MANY_GUESTS'}
         }
-
-        return this.reservationRepository.add({...r, status: 'booked'})
+        const serviceResult = this.reservationRepository.add({...r, status: 'booked'})
+        if (serviceResult.ok) appEvents.emit('reservation:created', {...serviceResult.value})
+        return serviceResult
     }
 
     update(id: number, reservationUpdate: ReservationUpdate): ServiceResult<Reservation, ReservationError> {
@@ -96,8 +98,9 @@ export class ReservationService implements CrudInterface<
         if (!this.isRoomBigEnough(curr.roomId, newGuestCount)) {
             return {ok: false, code: 'TOO_MANY_GUESTS'}
         }
-
-        return this.reservationRepository.update(id, normUpdate)
+        const serviceResult = this.reservationRepository.update(id, normUpdate)
+        if (serviceResult.ok) appEvents.emit('reservation:updated', {previous: {...curr}, current: {...serviceResult.value}})
+        return serviceResult
     }
 
     updateStatus(id: number, status: Reservation['status']): ServiceResult<Reservation, ReservationError> {
@@ -111,7 +114,9 @@ export class ReservationService implements CrudInterface<
             currStatus === 'checked-out' || currStatus === 'cancelled' || !currStatus) {
             return {ok: false, code: 'FORBIDDEN_STATUS_TRANSITION'}
         }
-        return this.reservationRepository.update(id, {status})
+        const serviceResult = this.reservationRepository.update(id, {status})
+        if (serviceResult.ok) appEvents.emit('reservation:updated', {previous: {...curr}, current: {...serviceResult.value}})
+        return serviceResult
     }
 
     delete(id: number): ServiceResult<Reservation, ReservationError> {
@@ -122,7 +127,9 @@ export class ReservationService implements CrudInterface<
         if (curr.status !== 'booked') {
             return {ok: false, code: 'FORBIDDEN_DELETE_STATUS'}
         }
-        return this.reservationRepository.delete(id)
+        const serviceResult = this.reservationRepository.delete(id)
+        if (serviceResult.ok) appEvents.emit('reservation:deleted', {...serviceResult.value})
+        return serviceResult
     }
 
     getAvailableRooms(checkIn: string, checkOut: string): Array<Room> {
