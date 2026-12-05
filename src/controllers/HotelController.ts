@@ -275,6 +275,7 @@ export class HotelController {
             }
             if (result.code === 'FORBIDDEN_UPDATE_STATUS') {
                 sendJson(response, 409, {error: 'Update allowed only for booked or checked-in reservations'})
+                return
             }
             if (result.code === 'INVALID_INTERVAL') {
                 sendJson(response, 400, {error: 'Invalid date interval provided'})
