@@ -75,6 +75,10 @@ export class HotelController {
                 sendJson(response, 409, {error: 'Room number conflict'})
                 return
             }
+            if (result.code === 'ROOM_HAS_BIGGER_RESERVATIONS') {
+                sendJson(response, 409, {error: 'Room capacity lower than one of its reservations'})
+                return
+            }
             sendJson(response, 500, {error: 'Unexpected error during room update'})
             return
         }
@@ -242,6 +246,10 @@ export class HotelController {
                 sendJson(response, 409, {error: 'Room not available for provided date interval'})
                 return
             }
+            if (result.code === 'TOO_MANY_GUESTS') {
+                sendJson(response, 409, {error: 'Room not big enough'})
+                return
+            }
             sendJson(response, 500, {error: 'Unexpected error during reservation creation'})
             return
         }
@@ -260,7 +268,7 @@ export class HotelController {
         }
         const body = await readJsonBody(request);
         if (!isReservationUpdate(body)) {
-            sendJson(response, 400, {error: 'Body must only contain checkIn and/or checkOut fields'})
+            sendJson(response, 400, {error: 'Body can only contain guestCount, checkIn and checkOut fields'})
             return
         }
         const result = this.reservationService.update(id, body)
@@ -283,6 +291,10 @@ export class HotelController {
             }
             if (result.code === 'ROOM_NOT_AVAILABLE') {
                 sendJson(response, 409, {error: 'Room not available for resulting date interval'})
+                return
+            }
+            if (result.code === 'TOO_MANY_GUESTS') {
+                sendJson(response, 409, {error: 'Room not big enough'})
                 return
             }
             sendJson(response, 500, {error: 'Unexpected error during reservation update'})

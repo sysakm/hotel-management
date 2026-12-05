@@ -12,6 +12,7 @@ export type ReservationError =
     | 'GUEST_NOT_FOUND'
     | 'INVALID_INTERVAL'
     | 'ROOM_NOT_AVAILABLE'
+    | 'TOO_MANY_GUESTS'
     | 'FORBIDDEN_UPDATE_FIELD'
     | 'FORBIDDEN_UPDATE_STATUS'
     | 'FORBIDDEN_STATUS_TRANSITION'
@@ -24,6 +25,12 @@ export class ReservationService implements CrudInterface<
         private roomRepository: CrudInterface<Room, RepositoryError>,
         private guestRepository: CrudInterface<Guest, RepositoryError>,
         private reservationRepository: CrudInterface<Reservation, RepositoryError>) {}
+
+    isRoomBigEnough(roomId: number, guestCount: number): boolean | null {
+        const room = this.roomRepository.getAll().find(room => room.id === roomId)
+        if (!room) return null
+        return room.capacity >= guestCount
+    }
 
     isRoomAvailable(roomId: number, checkIn: string, checkOut: string, excludeId?: number): boolean {
         return !this.reservationRepository.getAll().some(reservation => (
@@ -57,6 +64,9 @@ export class ReservationService implements CrudInterface<
         if (!this.isRoomAvailable(r.roomId, r.checkIn, r.checkOut)) {
             return {ok: false, code: 'ROOM_NOT_AVAILABLE'}
         }
+        if (!this.isRoomBigEnough(r.roomId, r.guestCount)) {
+            return {ok: false, code: 'TOO_MANY_GUESTS'}
+        }
 
         return this.reservationRepository.add({...r, status: 'booked'})
     }
@@ -74,6 +84,7 @@ export class ReservationService implements CrudInterface<
         if (currStatus !== 'booked' && currStatus !== 'checked-in') {
             return {ok: false, code: 'FORBIDDEN_UPDATE_STATUS'}
         }
+        const newGuestCount = normUpdate?.guestCount ?? curr.guestCount
         const newCheckIn = normUpdate?.checkIn ?? curr.checkIn
         const newCheckOut = normUpdate?.checkOut ?? curr.checkOut
         if (newCheckIn >= newCheckOut) {
@@ -81,6 +92,9 @@ export class ReservationService implements CrudInterface<
         }
         if (!this.isRoomAvailable(curr.roomId, newCheckIn, newCheckOut, curr.id)) {
             return {ok: false, code: 'ROOM_NOT_AVAILABLE'}
+        }
+        if (!this.isRoomBigEnough(curr.roomId, newGuestCount)) {
+            return {ok: false, code: 'TOO_MANY_GUESTS'}
         }
 
         return this.reservationRepository.update(id, normUpdate)

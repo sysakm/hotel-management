@@ -4,7 +4,7 @@ import {normalizeRoom} from "../utils/normalization.js";
 import type {Room} from "../model/room.js";
 import type {RepositoryError} from "../repositories/InMemoryRepository.js";
 
-export type RoomError = RepositoryError | 'ROOM_NUMBER_CONFLICT' | 'ROOM_HAS_RESERVATIONS'
+export type RoomError = RepositoryError | 'ROOM_NUMBER_CONFLICT' | 'ROOM_HAS_RESERVATIONS' | 'ROOM_HAS_BIGGER_RESERVATIONS'
 
 export class RoomService implements CrudInterface<Room, RoomError> {
     constructor(
@@ -36,6 +36,12 @@ export class RoomService implements CrudInterface<Room, RoomError> {
         if ('number' in normUpdate && this.roomRepository.getAll().some(
             otherRoom => id !== otherRoom.id && otherRoom.number === normUpdate.number)) {
             return {ok: false, code: 'ROOM_NUMBER_CONFLICT'}
+        }
+        const newCapacity = normUpdate.capacity ?? null
+        if (newCapacity && this.reservationRepository.getAll().some(
+            res => (res.status === 'booked' || res.status === 'checked-in') && 
+                res.roomId === id && res.guestCount > newCapacity)) {
+            return {ok: false, code: 'ROOM_HAS_BIGGER_RESERVATIONS'}
         }
         return this.roomRepository.update(id, normUpdate)
     }

@@ -84,7 +84,7 @@ export function isRoomUpdate(value: unknown): value is Partial<Omit<Room, 'id'>>
 export function isReservation(value: unknown): value is ReservationCreate {
     if (!isRecord(value)) return false
     for (const key of Object.keys(value)) {
-        if (!["roomId", "guestId", "checkIn", "checkOut"].includes(key)) return false
+        if (!["roomId", "guestId", "guestCount", "checkIn", "checkOut"].includes(key)) return false
     }
     return (
         typeof value.roomId === "number" &&
@@ -93,6 +93,9 @@ export function isReservation(value: unknown): value is ReservationCreate {
         typeof value.guestId === "number" &&
         Number.isSafeInteger(value.guestId) &&
         value.guestId > 0 &&
+        typeof value.guestCount === "number" &&
+        Number.isSafeInteger(value.guestCount) &&
+        value.guestCount > 0 &&
         typeof value.checkIn === "string" &&
         isValidDate(value.checkIn) &&
         typeof value.checkOut === "string" &&
@@ -103,7 +106,9 @@ export function isReservation(value: unknown): value is ReservationCreate {
 export function isReservationUpdate(value: unknown): value is ReservationUpdate {
     if (!isRecord(value)) return false
     for (const [key, val] of Object.entries(value)) {
-        if (!["checkIn", "checkOut"].includes(key)) return false
+        if (!["guestCount", "checkIn", "checkOut"].includes(key)) return false
+        else if (key === "guestCount" && (
+            typeof val !== "number" || !Number.isSafeInteger(val) || val <= 0)) return false
         else if (key === "checkIn" && (
             typeof val !== "string" || !isValidDate(val))) return false
         else if (key === "checkOut" && (
