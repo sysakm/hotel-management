@@ -1,0 +1,179 @@
+### index.html
+GET http://localhost:3030/
+
+### client.js
+GET http://localhost:3030/client.js
+
+### styles.css
+GET http://localhost:3030/styles.css
+
+### Wrong method for statis file, 405 expected
+POST http://localhost:3030/
+
+### All rooms
+GET http://localhost:3030/api/rooms
+
+### One room
+GET http://localhost:3030/api/rooms?roomId=1
+
+### Non-existent room, 404 expected
+GET http://localhost:3030/api/rooms?roomId=111111
+
+### Bad room ID, 400 expected
+GET http://localhost:3030/api/rooms?roomId=abc
+
+### Create room
+POST http://localhost:3030/api/rooms
+Content-Type: application/json
+
+{
+  "number": 100,
+  "type": "single",
+  "capacity": 5,
+  "pricePerNight": 9.99
+}
+
+
+### Create room for existing number, 409 expected
+POST http://localhost:3030/api/rooms
+Content-Type: application/json
+
+{
+  "number": 100,
+  "type": "single",
+  "capacity": 5,
+  "pricePerNight": 9.99
+}
+
+### Create room for existing number, bad body, 400 expected
+POST http://localhost:3030/api/rooms
+Content-Type: application/json
+
+{
+
+### All guests
+GET http://localhost:3030/api/guests
+
+### One guest
+GET http://localhost:3030/api/guests?guestId=1
+
+### Non-existent guest, 404 expected
+GET http://localhost:3030/api/guests?guestId=111111
+
+### Bad guest ID, 400 expected
+GET http://localhost:3030/api/guests?guestId=abc
+
+### Create guest
+POST http://localhost:3030/api/guests
+Content-Type: application/json
+
+{
+  "fullName": "Misha",
+  "email": "abcdef@example.com",
+  "phone": "+09877632"
+}
+
+
+### Create room with existing email, 409 expected
+POST http://localhost:3030/api/guests
+Content-Type: application/json
+
+{
+  "fullName": "Misha",
+  "email": "ABCDEF@example.com",
+  "phone": "+09877632"
+}
+
+### Delete room
+DELETE http://localhost:3030/api/guests?guestId=4
+
+### All reservations
+GET http://localhost:3030/api/reservations
+
+### One reservation
+GET http://localhost:3030/api/reservations?reservationId=1
+
+### Non-existent reservation, 404 expected
+GET http://localhost:3030/api/reservations?reservationId=111111
+
+### Bad reservation ID, 400 expected
+GET http://localhost:3030/api/reservations?reservationId=abc
+
+### Create reservation
+POST http://localhost:3030/api/reservations
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "guestId": 1,
+  "guestCount": 1,
+  "checkIn": "2026-01-01",
+  "checkOut": "2026-01-10"
+}
+
+
+### Create overlapping reservation, 409 expected
+POST http://localhost:3030/api/reservations
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "guestId": 2,
+  "guestCount": 2,
+  "checkIn": "2026-01-08",
+  "checkOut": "2026-01-12"
+}
+
+### Create reservation with too many guests, 409 expected
+POST http://localhost:3030/api/reservations
+Content-Type: application/json
+
+{
+  "roomId": 2,
+  "guestId": 2,
+  "guestCount": 222,
+  "checkIn": "2026-01-08",
+  "checkOut": "2026-01-12"
+}
+
+### Delete room used in reservation
+DELETE http://localhost:3030/api/rooms?roomId=1
+
+### Delete guest used in reservation
+DELETE http://localhost:3030/api/guests?guestId=1
+
+### Incorrect status change, 409 expected
+PATCH http://localhost:3030/api/reservations?reservationId=5
+Content-Type: application/json
+
+{
+  "status": "checked-out"
+}
+
+### Correct status change
+PATCH http://localhost:3030/api/reservations?reservationId=5
+Content-Type: application/json
+
+{
+  "status": "checked-in"
+}
+
+### Correct status change
+PATCH http://localhost:3030/api/reservations?reservationId=5
+Content-Type: application/json
+
+{
+  "status": "checked-out"
+}
+
+### Available rooms
+GET http://localhost:3030/api/rooms/availability?checkIn=2026-12-01&checkOut=2027-02-01
+
+### Available rooms, invalid date interval, 400 expected
+GET http://localhost:3030/api/rooms/availability?checkIn=2026-12-01&checkOut=2027-02-41
+
+### Available rooms, invalid date interval, 400 expected
+GET http://localhost:3030/api/rooms/availability?checkIn=2027-12-01&checkOut=2027-02-01
+
+### Logs
+GET http://localhost:3030/api/logs
