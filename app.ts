@@ -10,7 +10,7 @@ import {RoomService} from './src/services/RoomService.js'
 import {handleRoute} from "./src/routes.js"
 import {Logger} from "./src/events/Logger.js"
 
-const PORT = 3005
+const PORT = 3030
 const HOST = "127.0.0.1"
 
 const roomRepository = new InMemoryRepository(createInitialRooms())

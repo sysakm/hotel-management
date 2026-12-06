@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Node.js Events — Users API</title>
+    <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<main>
+    <header>
+        <div class="eyebrow">Node.js · TypeScript · EventEmitter</div>
+        <h1>Hotel API</h1>
+        <div class="intro">
+            Admin page for hotel management server demo. All data is stored in memory and is reset when the server
+            restarts. Only widescreen supported for web interface.
+        </div>
+        <button id="refresh-button" type="button">Refresh all data</button>
+        <output id="refresh-result" aria-live="polite"></output>
+    </header>
+
+    <div class="grid">
+        <section>
+            <h2>Rooms</h2>
+            <div>
+                <form>
+                    <label for="number">Number
+                        <input id="number" type="number" placeholder="123" min="1" step="1"/>
+                    </label>
+                    <label for="type">Type
+                        <select id="type">
+                            <option value=""></option>
+                            <option value="single">Single</option>
+                            <option value="double">Double</option>
+                            <option value="suite">Suite</option>
+                        </select>
+                    </label>
+                    <label for="capacity">Capacity
+                        <input id="capacity" type="number" placeholder="1" min="1" step="1"/>
+                    </label>
+                    <label for="pricePerNight">Price per night
+                        <input id="pricePerNight" type="number" placeholder="9.99" min="0.01"/>
+                    </label>
+                    <div class="actions">
+                        <button id="room-button" type="button">
+                            Add room
+                        </button>
+                        <button id="room-update" type="button" disabled>
+                            Update room
+                        </button>
+                        <button id="room-delete" type="button" disabled>
+                            Delete room
+                        </button>
+                    </div>
+                </form>
+                <output id="room-result" aria-live="polite"></output>
+            </div>
+            <div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Number</th>
+                        <th>Type</th>
+                        <th>Capacity</th>
+                        <th>Price</th>
+                    </tr>
+                    </thead>
+                    <tbody id="room-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Guests</h2>
+            <div>
+                <form>
+                    <label for="fullName">Full name
+                        <input id="fullName" type="text" placeholder="John Doe"/></label>
+                    <label for="email">Capacity
+                        <input id="email" type="email" placeholder="johndoe@example.com"/></label>
+                    <label for="phone">Phone
+                        <input id="phone" type="text" placeholder="+12345643213"/></label>
+                    <div class="actions">
+                        <button id="guest-button" type="button">
+                            Add guest
+                        </button>
+                        <button id="guest-update" type="button" disabled>
+                            Update guest
+                        </button>
+                        <button id="guest-delete" type="button" disabled>
+                            Delete guest
+                        </button>
+                    </div>
+                </form>
+                <output id="guest-result" aria-live="polite"></output>
+            </div>
+            <div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                    </tr>
+                    </thead>
+                    <tbody id="guest-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="wide">
+            <h2>Reservations</h2>
+            <div>
+                <form>
+                    <label for="roomId">Room ID
+                        <select id="roomId"></select></label>
+                    <label for="guestId">Guest ID
+                        <select id="guestId"></select></label>
+                    <label for="guestCount">Number of guests
+                        <input id="guestCount" type="number" placeholder="3" min="1" step="1"/></label>
+                    <label for="checkIn">Check-in date
+                        <input id="checkIn" type="date"/></label>
+                    <label for="checkOut">Check-out date
+                        <input id="checkOut" type="date"/></label>
+                    <div class="actions">
+                        <button id="reservation-button" type="button">
+                            Add reservation
+                        </button>
+                        <button id="reservation-update" type="button" disabled>
+                            Update reservation
+                        </button>
+                        <button id="reservation-delete" type="button" disabled>
+                            Delete reservation
+                        </button>
+                        <label for="status">Status
+                            <select id="status"></select></label>
+                        <button id="reservation-update-status" type="button" disabled>
+                            Update reservation status
+                        </button>
+                    </div>
+                </form>
+                <output id="reservation-result" aria-live="polite"></output>
+            </div>
+            <div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Room ID</th>
+                        <th>Guest ID</th>
+                        <th>Guest Count</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="reservation-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!--        <section class="wide">-->
+        <!--            <p>-->
+        <!--                The list comes from the model via <code>GET /api/users</code>.-->
+        <!--                Users are added with a POST request containing JSON.-->
+        <!--            </p>-->
+        <!--            <div class="users-actions">-->
+        <!--                <button id="refresh-button" class="secondary" type="button">Refresh list</button>-->
+        <!--            </div>-->
+        <!--            <ul id="users"></ul>-->
+        <!--            <form id="user-form">-->
+        <!--                <input id="username" name="username" placeholder="New user's name" required/>-->
+        <!--                <button>Add user</button>-->
+        <!--            </form>-->
+        <!--            <output id="user-result" aria-live="polite"></output>-->
+        <!--            <div class="hint">-->
+        <!--                When a user is added successfully, the server also logs the user:created event in the terminal.-->
+        <!--            </div>-->
+        <!--        </section>-->
+    </div>
+</main>
+<script type="module" src="/client.js"></script>
+</body>
+</html>

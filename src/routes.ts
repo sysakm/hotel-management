@@ -13,6 +13,7 @@ const PUBLIC_DIR = join(PROJECT_DIR, "public")
 export const ALLOWED_METHODS: Record<string, string[]> = {
     "/": ["GET"],
     "/client.js": ["GET"],
+    "/styles.css": ["GET"],
     "/api/rooms": ["GET", "POST", "PUT", "DELETE"],
     "/api/guests": ["GET", "POST", "PUT", "DELETE"],
     "/api/reservations": ["GET", "POST", "PUT", "PATCH", "DELETE"],
@@ -87,6 +88,14 @@ export async function handleRoute(
                 return
             }
             await sendStaticFile(response, 'client.js', 'application/javascript; charset=utf-8')
+            return
+        }
+        if (pathname === '/styles.css') {
+            if (method !== 'GET') {
+                sendMethodNotAllowed(response, ALLOWED_METHODS[pathname]!)
+                return
+            }
+            await sendStaticFile(response, 'styles.css', 'text/css; charset=utf-8')
             return
         }
 
